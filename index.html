@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>H-Mart 타우랑가 - 매출 분석 리포트</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0A2540;
+            --secondary: #028090;
+            --accent: #02C39A;
+            --light-bg: #F0F7F4;
+            --red: #E63946;
+            --orange: #F4A261;
+            --yellow: #F9C74F;
+            --gray-100: #F8F9FA;
+            --gray-200: #E9ECEF;
+            --gray-300: #DEE2E6;
+            --gray-600: #495057;
+            --gray-700: #343A40;
+            --nav-height: 48px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI',
+                         'Helvetica Neue', Arial, sans-serif;
+            color: var(--gray-700);
+            background-color: #FFFFFF;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        /* ==========================================
+           MOBILE-FIRST NAVIGATION
+           ========================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: var(--primary);
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .navbar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: var(--nav-height);
+            padding: 0 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        .menu-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        .menu-toggle:hover, .menu-toggle:active {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .navbar-links-wrapper {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease;
+            background: #0D3050;
+        }
+
+        .navbar-links-wrapper.open {
+            max-height: 500px;
+        }
+
+        .navbar-links {
+            list-style: none;
+            padding: 8px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .navbar-links li {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .navbar-links li:last-child {
+            border-bottom: none;
+        }
+
+        .navbar-links a {
+            display: block;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            padding: 14px 20px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-links a:hover, .navbar-links a:active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .navbar-links a.active {
+            color: var(--accent);
+            font-weight: 600;
+            background: rgba(2, 195, 154, 0.08);
+            border-left: 3px solid var(--accent);
+        }
+
+        /* Desktop: horizontal nav */
+        @media (min-width: 769px) {
+            .menu-toggle { display: none; }
+            .navbar-links-wrapper {
+                max-height: none;
+                overflow: visible;
+                background: transparent;
+            }
+            .navbar-top {
+                height: 56px;
+            }
+            .navbar-links {
+                display: flex;
+                gap: 0;
+                padding: 0;
+                overflow-x: auto;
+            }
+            .navbar-links li { border-bottom: none; }
+            .navbar-links a {
+                padding: 18px 16px;
+                font-size: 13px;
+                white-space: nowrap;
+                border-bottom: 3px solid transparent;
+                border-left: none !important;
+            }
+            .navbar-links a.active {
+                border-bottom-color: var(--accent);
+                background: transparent;
+            }
+            :root { --nav-height: 56px; }
+        }
+
+        /* ==========================================
+           CONTAINER & SECTIONS
+           ========================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 40px 0;
+            border-bottom: 1px solid var(--gray-200);
+            scroll-margin-top: calc(var(--nav-height) + 8px);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        /* ==========================================
+           HERO HEADER - MOBILE OPTIMIZED
+           ========================================== */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #0D3B59 100%);
+            color: white;
+            padding: 48px 20px !important;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: clamp(26px, 7vw, 48px);
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 4vw, 24px);
+            font-weight: 300;
+            opacity: 0.95;
+            margin-bottom: 8px;
+        }
+
+        .hero-date {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 32px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        @media (min-width: 600px) {
+            .stat-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            color: var(--primary);
+            font-size: clamp(20px, 5vw, 28px);
+            font-weight: 700;
+        }
+
+        /* ==========================================
+           SECTION TITLES
+           ========================================== */
+        .section-title {
+            font-size: clamp(22px, 5vw, 32px);
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--primary);
+            position: relative;
+            padding-bottom: 14px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            border-radius: 2px;
+        }
+
+        /* ==========================================
+           FINDING CARDS
+           ========================================== */
+        .finding-card {
+            background: white;
+            border-left: 4px solid var(--secondary);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .finding-card.critical { border-left-color: var(--red); background: rgba(230, 57, 70, 0.02); }
+        .finding-card.warning { border-left-color: var(--orange); background: rgba(244, 162, 97, 0.02); }
+        .finding-card.success { border-left-color: var(--accent); background: rgba(2, 195, 154, 0.02); }
+
+        .finding-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary);
+            line-height: 1.5;
+        }
+
+        .finding-text {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        /* ==========================================
+           CHART CONTAINERS - MOBILE RESPONSIVE
+           ========================================== */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            margin-bottom: 24px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (min-width: 600px) {
+            .chart-container {
+                height: 320px;
+                padding: 24px;
+            }
+        }
+
+        .chart-container.doughnut {
+            height: 320px;
+        }
+
+        @media (min-width: 600px) {
+            .chart-container.doughnut {
+                height: 380px;
+            }
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        /* ==========================================
+           INFO CARDS GRID
+           ========================================== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        @media (min-width: 480px) {
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .info-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 16px;
+            }
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, var(--light-bg) 0%, white 100%);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .info-card-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card-value {
+            font-size: clamp(20px, 4vw, 26px);
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .info-card-subtitle {
+            font-size: 12px;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        /* ==========================================
+           TABLES - MOBILE CARDS PATTERN
+           ========================================== */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        /* Scroll hint for mobile */
+        .table-responsive::after {
+            content: '← 스크롤 →';
+            display: block;
+            text-align: center;
+            font-size: 11px;
+            color: var(--gray-600);
+            padding: 8px;
+            background: var(--gray-100);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        @media (min-width: 768px) {
+            .table-responsive::after { display: none; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 500px;
+        }
+
+        .table-compact { min-width: 400px; }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary) 0%, #0D3B59 100%);
+            color: white;
+        }
+
+        th {
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background-color: var(--light-bg);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Mobile card layout for Top 10 */
+        .product-cards {
+            display: none;
+        }
+
+        @media (max-width: 599px) {
+            .product-cards { display: block; }
+            .product-table-desktop { display: none; }
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--secondary);
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .product-card.top3 {
+            border-left-color: #FFD700;
+        }
+
+        .product-rank {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .product-rank.gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 6px;
+            word-break: keep-all;
+            line-height: 1.4;
+        }
+
+        .product-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .product-stats strong {
+            color: var(--primary);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .rank-badge.top3 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+
+        /* ==========================================
+           BADGES
+           ========================================== */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-critical { background-color: rgba(230, 57, 70, 0.12); color: var(--red); }
+        .badge-warning { background-color: rgba(244, 162, 97, 0.12); color: var(--orange); }
+        .badge-caution { background-color: rgba(249, 199, 79, 0.12); color: #D4A017; }
+        .badge-success { background-color: rgba(2, 195, 154, 0.12); color: var(--accent); }
+
+        /* ==========================================
+           ACCORDION - IMPROVED TOUCH TARGETS
+           ========================================== */
+        .accordion-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background: white;
+            padding: 18px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--primary);
+            min-height: 56px;
+            gap: 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .accordion-header:active {
+            background-color: var(--gray-100);
+        }
+
+        .accordion-item.active .accordion-header {
+            background-color: var(--light-bg);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .accordion-toggle {
+            font-size: 16px;
+            transition: transform 0.3s ease;
+            color: var(--secondary);
+            flex-shrink: 0;
+        }
+
+        .accordion-item.active .accordion-toggle {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: var(--gray-100);
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 10000px;
+        }
+
+        .accordion-content-inner {
+            padding: 16px;
+        }
+
+        /* Dead stock mobile card list */
+        .deadstock-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .deadstock-item {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 16px;
+            border-left: 3px solid var(--red);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .deadstock-item-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-700);
+            line-height: 1.5;
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+        }
+
+        .deadstock-item-price {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .deadstock-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(230,57,70,0.1);
+            color: var(--red);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* Show more button */
+        .show-more-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: white;
+            border: 2px dashed var(--gray-300);
+            border-radius: 10px;
+            color: var(--secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .show-more-btn:active {
+            background: var(--light-bg);
+        }
+
+        /* ==========================================
+           ALERT BANNER
+           ========================================== */
+        .alert-banner {
+            background: linear-gradient(135deg, var(--red) 0%, #C1121F 100%);
+            color: white;
+            padding: 20px 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .alert-banner-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .alert-banner-text {
+            font-size: 14px;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        /* ==========================================
+           ORDERING FRAMEWORK - MOBILE CARDS
+           ========================================== */
+        .order-cards {
+            display: none;
+        }
+
+        @media (max-width: 599px) {
+            .order-cards { display: flex; flex-direction: column; gap: 12px; }
+            .order-table-desktop { display: none; }
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        .order-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .order-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .order-card-count {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .order-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .order-card-cell {
+            background: var(--gray-100);
+            border-radius: 8px;
+            padding: 10px 6px;
+        }
+
+        .order-card-cell-label {
+            font-size: 11px;
+            color: var(--gray-600);
+            margin-bottom: 4px;
+        }
+
+        .order-card-cell-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .order-card-note {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* ==========================================
+           ROADMAP - MOBILE VERTICAL
+           ========================================== */
+        .roadmap {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .roadmap::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--red) 0%, var(--secondary) 50%, var(--accent) 100%);
+            border-radius: 3px;
+        }
+
+        @media (min-width: 769px) {
+            .roadmap {
+                flex-direction: row;
+                padding-left: 0;
+                padding-top: 36px;
+            }
+            .roadmap::before {
+                left: 0;
+                right: 0;
+                top: 12px;
+                bottom: auto;
+                width: auto;
+                height: 3px;
+                background: linear-gradient(90deg, var(--red), var(--secondary), var(--accent));
+            }
+        }
+
+        .roadmap-item {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .roadmap-item::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: white;
+            border: 3px solid var(--secondary);
+            border-radius: 50%;
+            left: -30px;
+            top: 22px;
+        }
+
+        @media (min-width: 769px) {
+            .roadmap-item::before {
+                left: 50%;
+                transform: translateX(-50%);
+                top: -30px;
+            }
+        }
+
+        .roadmap-item:first-child::before { border-color: var(--red); }
+        .roadmap-item:last-child::before { border-color: var(--accent); }
+
+        .roadmap-item-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .roadmap-item-text {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.8;
+        }
+
+        /* ==========================================
+           STRATEGY GRID
+           ========================================== */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        @media (min-width: 600px) {
+            .strategy-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .strategy-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .strategy-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        }
+
+        .strategy-card-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .strategy-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .strategy-card-text {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        /* ==========================================
+           EXPECTED RESULTS
+           ========================================== */
+        .expected-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .expected-item {
+            text-align: center;
+            padding: 16px 8px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .expected-value {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: clamp(18px, 4vw, 24px);
+            margin-bottom: 4px;
+        }
+
+        .expected-label {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        /* ==========================================
+           ORDERING EXAMPLE
+           ========================================== */
+        .order-example {
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--light-bg);
+            border-radius: 12px;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .order-example h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+
+        .order-step {
+            font-size: 14px;
+            color: var(--gray-700);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .order-result {
+            background: white;
+            padding: 14px;
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: 12px;
+        }
+
+        /* ==========================================
+           RECOMMENDATION BOX
+           ========================================== */
+        .rec-box {
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--light-bg);
+            border-radius: 12px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .rec-box h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+
+        .rec-item {
+            font-size: 14px;
+            color: var(--gray-700);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        /* ==========================================
+           BACK TO TOP BUTTON
+           ========================================== */
+        .back-to-top {
+            position: fixed;
+            bottom: 24px;
+            right: 16px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 16px rgba(2, 128, 144, 0.35);
+            z-index: 999;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-to-top.show {
+            display: flex;
+        }
+
+        /* ==========================================
+           FOOTER
+           ========================================== */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 32px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .footer-subtitle {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-bottom: 16px;
+        }
+
+        .footer-divider {
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            margin: 16px auto;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* ==========================================
+           TURNOVER LEGEND - MOBILE
+           ========================================== */
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 16px;
+            margin-top: 12px;
+        }
+
+        .chart-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--gray-700);
+        }
+
+        .chart-legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ==========================================
+           LOADING STATE
+           ========================================== */
+        .section-loading {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-top">
+            <div class="navbar-brand">H-Mart 타우랑가</div>
+            <button class="menu-toggle" id="menuToggle" aria-label="메뉴 열기">☰</button>
+        </div>
+        <div class="navbar-links-wrapper" id="navMenu">
+            <ul class="navbar-links">
+                <li><a href="#hero" class="nav-link active">홈</a></li>
+                <li><a href="#findings" class="nav-link">핵심 발견사항</a></li>
+                <li><a href="#abc" class="nav-link">ABC 분석</a></li>
+                <li><a href="#top-products" class="nav-link">Top 10</a></li>
+                <li><a href="#categories" class="nav-link">카테고리</a></li>
+                <li><a href="#turnover" class="nav-link">회전율</a></li>
+                <li><a href="#expiry" class="nav-link">유통기한</a></li>
+                <li><a href="#ordering" class="nav-link">발주 체계</a></li>
+                <li><a href="#strategy" class="nav-link">전략</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+        <div class="container">
+            <h1 class="hero-title">H-Mart 타우랑가</h1>
+            <p class="hero-subtitle">매출 분석 리포트</p>
+            <p class="hero-date">분석 기간: 12개월 (1년)</p>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-label">연 매출</div>
+                    <div class="stat-value">$834K</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">월 평균</div>
+                    <div class="stat-value">$69.5K</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">일 평균</div>
+                    <div class="stat-value">$2,286</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">판매수량</div>
+                    <div class="stat-value">124K/년</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Findings Section -->
+    <section id="findings">
+        <div class="container">
+            <h2 class="section-title">핵심 발견사항</h2>
+
+            <div class="finding-card critical">
+                <div class="finding-title">상위 34% 상품이 80% 매출 담당</div>
+                <div class="finding-text">A등급 1,841개 상품(34.2%)이 전체 매출의 80%를 담당합니다. 나머지 3,757개 상품은 저효율입니다.</div>
+            </div>
+
+            <div class="finding-card critical">
+                <div class="finding-title">Fast Mover는 단 16개(0.3%)</div>
+                <div class="finding-text">일일 1개 이상 판매되는 Fast Mover 상품은 16개에 불과합니다. 이 상품들의 재고 유지가 최우선입니다.</div>
+            </div>
+
+            <div class="finding-card warning">
+                <div class="finding-title">Dead Stock 2,853개(51.5%)가 자본 잠식</div>
+                <div class="finding-text">월 1개 미만 판매되는 데드 스톡이 전체의 51.5%를 차지하며 약 $153,635의 자본이 묶여 있습니다.</div>
+            </div>
+
+            <div class="finding-card success">
+                <div class="finding-title">유통기한 고위험: Dead Stock 중 식품이 대다수</div>
+                <div class="finding-text">Dead Stock 2,853개 중 대부분이 식품으로, 유통기한 위험이 극도로 높습니다. 즉시 정리가 필요합니다.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABC Analysis Section -->
+    <section id="abc">
+        <div class="container">
+            <h2 class="section-title">ABC 분석</h2>
+
+            <div class="chart-container">
+                <div class="chart-title">상품 클래스별 매출 기여도</div>
+                <canvas id="abcChart"></canvas>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-card-title">A 클래스</div>
+                    <div class="info-card-value">$667K</div>
+                    <div class="info-card-subtitle">매출 80% | 1,841개 상품</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">B 클래스</div>
+                    <div class="info-card-value">$125K</div>
+                    <div class="info-card-subtitle">매출 15% | 1,655개 상품</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">C 클래스</div>
+                    <div class="info-card-value">$42K</div>
+                    <div class="info-card-subtitle">매출 5% | 1,884개 상품</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top 10 Products Section -->
+    <section id="top-products">
+        <div class="container">
+            <h2 class="section-title">상위 판매 상품 (Top 10)</h2>
+
+            <!-- Mobile Card View -->
+            <div class="product-cards">
+                <div class="product-card top3">
+                    <div class="product-rank gold">1</div>
+                    <div class="product-info">
+                        <div class="product-name">삼양 까르보불닭면 5팩</div>
+                        <div class="product-stats"><strong>$7,189</strong> <span>623/년 (52/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card top3">
+                    <div class="product-rank gold">2</div>
+                    <div class="product-info">
+                        <div class="product-name">JOHNSONVILLE SMOKED BRATS</div>
+                        <div class="product-stats"><strong>$7,223</strong> <span>279/년 (23/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card top3">
+                    <div class="product-rank gold">3</div>
+                    <div class="product-info">
+                        <div class="product-name">비비고 포크왕교자 700G</div>
+                        <div class="product-stats"><strong>$6,437</strong> <span>331/년 (28/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">4</div>
+                    <div class="product-info">
+                        <div class="product-name">청정원 포기김치 5KG</div>
+                        <div class="product-stats"><strong>$6,407</strong> <span>190/년 (16/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">5</div>
+                    <div class="product-info">
+                        <div class="product-name">냉동삼겹살 1KG</div>
+                        <div class="product-stats"><strong>$5,848</strong> <span>224/년 (19/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">6</div>
+                    <div class="product-info">
+                        <div class="product-name">BEEF BULGOGI 1KG</div>
+                        <div class="product-stats"><strong>$4,820</strong> <span>172/년 (14/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">7</div>
+                    <div class="product-info">
+                        <div class="product-name">냉동대패삼겹살 1KG</div>
+                        <div class="product-stats"><strong>$4,812</strong> <span>167/년 (14/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">8</div>
+                    <div class="product-info">
+                        <div class="product-name">냉동차돌박이 1KG</div>
+                        <div class="product-stats"><strong>$4,195</strong> <span>141/년 (12/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">9</div>
+                    <div class="product-info">
+                        <div class="product-name">MAMASAN PORK BUNS</div>
+                        <div class="product-stats"><strong>$4,090</strong> <span>276/년 (23/월)</span></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-rank">10</div>
+                    <div class="product-info">
+                        <div class="product-name">콩나물 330G</div>
+                        <div class="product-stats"><strong>$3,893</strong> <span>669/년 (56/월)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Table View -->
+            <div class="product-table-desktop">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>순위</th>
+                                <th>상품명</th>
+                                <th>매출</th>
+                                <th>판매량</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="rank-badge top3">1</span></td>
+                                <td>삼양 까르보불닭면 5팩</td>
+                                <td style="font-weight:600;color:var(--primary);">$7,189</td>
+                                <td>623/년 (52/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge top3">2</span></td>
+                                <td>JOHNSONVILLE SMOKED BRATS</td>
+                                <td style="font-weight:600;color:var(--primary);">$7,223</td>
+                                <td>279/년 (23/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge top3">3</span></td>
+                                <td>비비고 포크왕교자 700G</td>
+                                <td style="font-weight:600;color:var(--primary);">$6,437</td>
+                                <td>331/년 (28/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">4</span></td>
+                                <td>청정원 포기김치 5KG</td>
+                                <td style="font-weight:600;color:var(--primary);">$6,407</td>
+                                <td>190/년 (16/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">5</span></td>
+                                <td>냉동삼겹살 1KG</td>
+                                <td style="font-weight:600;color:var(--primary);">$5,848</td>
+                                <td>224/년 (19/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">6</span></td>
+                                <td>BEEF BULGOGI 1KG</td>
+                                <td style="font-weight:600;color:var(--primary);">$4,820</td>
+                                <td>172/년 (14/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">7</span></td>
+                                <td>냉동대패삼겹살 1KG</td>
+                                <td style="font-weight:600;color:var(--primary);">$4,812</td>
+                                <td>167/년 (14/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">8</span></td>
+                                <td>냉동차돌박이 1KG</td>
+                                <td style="font-weight:600;color:var(--primary);">$4,195</td>
+                                <td>141/년 (12/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">9</span></td>
+                                <td>MAMASAN PORK BUNS</td>
+                                <td style="font-weight:600;color:var(--primary);">$4,090</td>
+                                <td>276/년 (23/월)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rank-badge">10</span></td>
+                                <td>콩나물 330G</td>
+                                <td style="font-weight:600;color:var(--primary);">$3,893</td>
+                                <td>669/년 (56/월)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Sales Section -->
+    <section id="categories">
+        <div class="container">
+            <h2 class="section-title">카테고리별 매출</h2>
+
+            <div class="chart-container">
+                <div class="chart-title">카테고리 기여도 분석</div>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-card-title">Top 카테고리</div>
+                    <div class="info-card-value">쌀/곡물</div>
+                    <div class="info-card-subtitle">$126,401 | 15.2%</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">2위 카테고리</div>
+                    <div class="info-card-value">냉동/육류</div>
+                    <div class="info-card-subtitle">$102,477 | 12.3%</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">Top 2 합산</div>
+                    <div class="info-card-value">27.5%</div>
+                    <div class="info-card-subtitle">$228,878 매출</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Turnover Section -->
+    <section id="turnover">
+        <div class="container">
+            <h2 class="section-title">상품 회전율 분석</h2>
+
+            <div class="chart-container doughnut">
+                <div class="chart-title">회전율 분포 (SKU 기준)</div>
+                <canvas id="turnoverChart"></canvas>
+            </div>
+
+            <div class="chart-legend">
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background-color: #02C39A;"></span>
+                    Fast (0.3%)
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background-color: #028090;"></span>
+                    Medium (2.8%)
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background-color: #F4A261;"></span>
+                    Slow (45.2%)
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background-color: #E63946;"></span>
+                    Dead (51.5%)
+                </div>
+            </div>
+
+            <div class="info-grid" style="margin-top: 24px;">
+                <div class="info-card">
+                    <div class="info-card-title">Fast Mover</div>
+                    <div class="info-card-value">16개</div>
+                    <div class="info-card-subtitle">일 1개+ (365+/년) | 0.3%</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">Medium</div>
+                    <div class="info-card-value">147개</div>
+                    <div class="info-card-subtitle">0.3~1개/일 | 2.8%</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">Slow</div>
+                    <div class="info-card-value">2,364개</div>
+                    <div class="info-card-subtitle">월 1~9개 | 45.2%</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">Dead Stock</div>
+                    <div class="info-card-value" style="color: var(--red);">2,853개</div>
+                    <div class="info-card-subtitle">월 1개 미만 | 51.5%</div>
+                </div>
+            </div>
+
+            <div class="rec-box">
+                <h3>발주 권장사항</h3>
+                <div class="rec-item"><strong>Fast Mover (16개):</strong> 주 1회, 안전재고 +20%</div>
+                <div class="rec-item"><strong>Medium (147개):</strong> 격주 1회, 안전재고 +10%</div>
+                <div class="rec-item"><strong>Slow (2,364개):</strong> 월 1회, 안전재고 +10%</div>
+                <div class="rec-item"><strong>Dead Stock (2,853개):</strong> 발주 중단, 정리</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expiry Risk Section -->
+    <section id="expiry">
+        <div class="container">
+            <h2 class="section-title">유통기한 위험도 분석</h2>
+
+            <div class="alert-banner">
+                <div class="alert-banner-title">긴급 재고 주의</div>
+                <div class="alert-banner-text">Dead Stock 2,853개 중 식품 대다수<br/>묶인 자본: $153,635 | 즉시 정리 필요</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card" style="border-left: 4px solid var(--red);">
+                    <div class="info-card-title">Dead Stock</div>
+                    <div class="info-card-value" style="color: var(--red);">2,853개</div>
+                    <div class="info-card-subtitle">월 1개 미만 | $153,635 묶임</div>
+                </div>
+                <div class="info-card" style="border-left: 4px solid var(--orange);">
+                    <div class="info-card-title">Slow Mover (식품)</div>
+                    <div class="info-card-value" style="color: var(--orange);">약 1,200개</div>
+                    <div class="info-card-subtitle">유통기한 위험 | 정기 점검</div>
+                </div>
+                <div class="info-card" style="border-left: 4px solid var(--yellow);">
+                    <div class="info-card-title">권장조치</div>
+                    <div class="info-card-value" style="color: #D4A017;">즉시</div>
+                    <div class="info-card-subtitle">상품별 만료일 관리 및 정리</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 28px;">
+                <h3 style="font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px;">극고위험 상품 (Dead Stock + 식품)</h3>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>극고위험 상품 99개 전체 보기</span>
+                        <span class="accordion-toggle">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <div class="deadstock-count-badge">극고위험 99개 — 연간 1개만 판매된 식품</div>
+
+                            <div class="deadstock-list" id="deadstockList">
+                                <!-- First 20 items shown initially -->
+                            </div>
+
+                            <button class="show-more-btn" id="showMoreBtn" style="display:none;">
+                                나머지 상품 더 보기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ordering System Section -->
+    <section id="ordering">
+        <div class="container">
+            <h2 class="section-title">발주 체계 제안</h2>
+
+            <!-- Mobile Card View -->
+            <div class="order-cards">
+                <div class="order-card" style="border-left: 4px solid var(--accent);">
+                    <div class="order-card-header">
+                        <div class="order-card-title">Fast Mover</div>
+                        <div class="order-card-count">16개</div>
+                    </div>
+                    <div class="order-card-grid">
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">발주 주기</div>
+                            <div class="order-card-cell-value">주 1회</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">안전재고</div>
+                            <div class="order-card-cell-value">+20%</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">월 발주</div>
+                            <div class="order-card-cell-value">4~5회</div>
+                        </div>
+                    </div>
+                    <div class="order-card-note">최우선 관리</div>
+                </div>
+
+                <div class="order-card" style="border-left: 4px solid var(--secondary);">
+                    <div class="order-card-header">
+                        <div class="order-card-title">Medium</div>
+                        <div class="order-card-count">147개</div>
+                    </div>
+                    <div class="order-card-grid">
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">발주 주기</div>
+                            <div class="order-card-cell-value">격주</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">안전재고</div>
+                            <div class="order-card-cell-value">+10%</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">월 발주</div>
+                            <div class="order-card-cell-value">2회</div>
+                        </div>
+                    </div>
+                    <div class="order-card-note">표준 관리</div>
+                </div>
+
+                <div class="order-card" style="border-left: 4px solid var(--orange);">
+                    <div class="order-card-header">
+                        <div class="order-card-title">Slow</div>
+                        <div class="order-card-count">2,364개</div>
+                    </div>
+                    <div class="order-card-grid">
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">발주 주기</div>
+                            <div class="order-card-cell-value">월 1회</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">안전재고</div>
+                            <div class="order-card-cell-value">+10%</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">월 발주</div>
+                            <div class="order-card-cell-value">1회</div>
+                        </div>
+                    </div>
+                    <div class="order-card-note">최소화 권장</div>
+                </div>
+
+                <div class="order-card" style="border-left: 4px solid var(--red);">
+                    <div class="order-card-header">
+                        <div class="order-card-title">Dead Stock</div>
+                        <div class="order-card-count">2,853개</div>
+                    </div>
+                    <div class="order-card-grid">
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">발주 주기</div>
+                            <div class="order-card-cell-value" style="color:var(--red);">중단</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">안전재고</div>
+                            <div class="order-card-cell-value">—</div>
+                        </div>
+                        <div class="order-card-cell">
+                            <div class="order-card-cell-label">월 발주</div>
+                            <div class="order-card-cell-value" style="color:var(--red);">0회</div>
+                        </div>
+                    </div>
+                    <div class="order-card-note" style="color:var(--red);">즉시 정리</div>
+                </div>
+            </div>
+
+            <!-- Desktop Table View -->
+            <div class="order-table-desktop">
+                <div class="table-responsive">
+                    <table class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>상품 분류</th>
+                                <th>발주 주기</th>
+                                <th>안전재고</th>
+                                <th>월 발주</th>
+                                <th>비고</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Fast Mover</strong> (16개)</td>
+                                <td>주 1회</td>
+                                <td>+20%</td>
+                                <td>4-5회</td>
+                                <td>최우선 관리</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Medium</strong> (147개)</td>
+                                <td>격주</td>
+                                <td>+10%</td>
+                                <td>2회</td>
+                                <td>표준 관리</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Slow</strong> (2,364개)</td>
+                                <td>월 1회</td>
+                                <td>+10%</td>
+                                <td>1회</td>
+                                <td>최소화 권장</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Dead Stock</strong> (2,853개)</td>
+                                <td>중단</td>
+                                <td>—</td>
+                                <td>0회</td>
+                                <td style="color:var(--red);font-weight:600;">즉시 정리</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="order-example">
+                <h3>계산 예시: 삼양 까르보불닭면 5팩</h3>
+                <div class="order-step"><strong>분류:</strong> Fast Mover (연 623개, 월 52개 판매)</div>
+                <div class="order-step"><strong>기본 발주량:</strong> 623개/년 ÷ 52주 = 12개/주</div>
+                <div class="order-step"><strong>안전재고 (+20%):</strong> 12 × 0.2 = 2.4개 ≈ 3개</div>
+                <div class="order-result">주간 권장 발주량: 15개 (12 + 3)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Strategy Section -->
+    <section id="strategy">
+        <div class="container">
+            <h2 class="section-title">최종 제안 — 타우랑가 맞춤 전략</h2>
+
+            <div class="strategy-grid">
+                <div class="strategy-card">
+                    <div class="strategy-card-number">1</div>
+                    <div class="strategy-card-title">소포장 중심 전환</div>
+                    <div class="strategy-card-text">대부분 개인/소규모 가정 손님. 소포장 상품으로 다변화하여 고객 만족도와 판매량 증대.</div>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-card-number">2</div>
+                    <div class="strategy-card-title">핵심 상품 집중<br/>(4,598→1,500 SKU)</div>
+                    <div class="strategy-card-text">A급 1,841개를 최우선으로 하고, 2,853개 Dead Stock 즉시 정리.</div>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-card-number">3</div>
+                    <div class="strategy-card-title">사전주문 시스템</div>
+                    <div class="strategy-card-text">사전예약 시스템 도입으로 고객 만족도 상승 및 예측 발주 가능.</div>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-card-number">4</div>
+                    <div class="strategy-card-title">계절성 분석 추진</div>
+                    <div class="strategy-card-text">1년 데이터로 정확한 계절성/트렌드 분석과 월별 판매 패턴 파악 가능.</div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 17px; font-weight: 700; color: var(--primary); margin-top: 40px; margin-bottom: 20px;">3단계 로드맵</h3>
+
+            <div class="roadmap">
+                <div class="roadmap-item">
+                    <div class="roadmap-item-title" style="color: var(--red);">Phase 1: 긴급 정리</div>
+                    <div class="roadmap-item-text">
+                        <strong>즉시 (1주일)</strong><br/>
+                        극고위험(99개) 전량 정리<br/>
+                        고위험(270개) 할인판매 시작<br/>
+                        Dead Stock(545개) 반품/폐기
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-item-title" style="color: var(--secondary);">Phase 2: 체계 구축</div>
+                    <div class="roadmap-item-text">
+                        <strong>1-4주</strong><br/>
+                        발주 시스템 전환<br/>
+                        Fast/Medium/Slow 분류<br/>
+                        주간 발주 자동화<br/>
+                        재고 모니터링 시작
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-item-title" style="color: var(--accent);">Phase 3: 최적화</div>
+                    <div class="roadmap-item-text">
+                        <strong>5-12주</strong><br/>
+                        SKU 축소 (4,598→1,500)<br/>
+                        소포장 상품 추가<br/>
+                        계절성 분석<br/>
+                        마진율 최적화
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 32px; padding: 20px; background: linear-gradient(135deg, var(--light-bg) 0%, rgba(2, 195, 154, 0.05) 100%); border-radius: 12px; border: 1px solid var(--gray-200);">
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 14px;">예상 효과</h3>
+                <div class="expected-grid">
+                    <div class="expected-item">
+                        <div class="expected-value">12-15%</div>
+                        <div class="expected-label">매출 증가</div>
+                    </div>
+                    <div class="expected-item">
+                        <div class="expected-value">18-20%</div>
+                        <div class="expected-label">재고비용 감소</div>
+                    </div>
+                    <div class="expected-item">
+                        <div class="expected-value">$45K+</div>
+                        <div class="expected-label">월 순이익 증가</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-title">H-Mart 타우랑가</div>
+            <div class="footer-subtitle">스마트 매장 관리 시스템</div>
+            <div class="footer-divider"></div>
+            <div class="footer-text">Prepared by Sunset_coder | 2026.02</div>
+            <div class="footer-text" style="margin-top: 6px;">데이터 기반 스마트 매장 관리</div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" title="맨 위로">↑</button>
+
+    <script>
+        // ==========================================
+        // DEAD STOCK DATA - REAL 99 PRODUCTS FROM CSV
+        // ==========================================
+        const deadStockProducts = [
+            { name: "NH 멸균바나나우유 200ml*24EA", price: "$47.50" },
+            { name: "로이첸 후라이팬 (노랑) 28CM", price: "$38.90" },
+            { name: "BB LAB 발효 곡물 효소", price: "$35.28" },
+            { name: "노브랜드 치즈크림케이크 590g", price: "$29.90" },
+            { name: "IM 사과당근주스 100ML*20EA", price: "$29.52" },
+            { name: "담터 호두아몬드율무차 50포", price: "$29.50" },
+            { name: "CJ 돼지불고기양념 2.45KG", price: "$28.90" },
+            { name: "Real Water 미백 마스크팩", price: "$28.00" },
+            { name: "BEEF 프로폴리스 로젠지 250G", price: "$28.00" },
+            { name: "청정원 익은포기김치 5KG", price: "$27.30" },
+            { name: "브링그린 티트리 시카 토너패드 90매", price: "$26.50" },
+            { name: "이삭 총각김치 1kg", price: "$23.90" },
+            { name: "황전골냄비 24CM", price: "$23.90" },
+            { name: "Green Tea Eye Gel Patch", price: "$22.90" },
+            { name: "Roselle Tea Eye Gel Patch", price: "$22.90" },
+            { name: "삼다수 500ml 20개입", price: "$20.90" },
+            { name: "브링그린 티트리 쿨링 선스틱 22g", price: "$20.72" },
+            { name: "정식품 베지밀B 10개입", price: "$19.55" },
+            { name: "손모아 순대 내장고기", price: "$19.50" },
+            { name: "동원 파시가자미 340g", price: "$18.50" },
+            { name: "동원 나박김치 1.2KG", price: "$15.90" },
+            { name: "오리온 후레쉬베리(요거트베리) 12P", price: "$15.90" },
+            { name: "한반 살얼음 김치말이국수 2인분", price: "$15.90" },
+            { name: "손모아 순대 사골국", price: "$15.00" },
+            { name: "농심 김치사발면 6개입", price: "$15.00" },
+            { name: "하우촌 삼계탕 1kg", price: "$15.00" },
+            { name: "움트리 강캡사이신소스 550g", price: "$14.90" },
+            { name: "한마루 어묵 장터꼬치종합 1kg", price: "$14.88" },
+            { name: "야마사 코이쿠치간장 1L", price: "$13.90" },
+            { name: "샘표 연두 진 500ML", price: "$13.90" },
+            { name: "사조해표 캡사이신 550g", price: "$13.90" },
+            { name: "모노키친 김치우동 2인 840G", price: "$13.90" },
+            { name: "농심 얼큰한 너구리 5개입", price: "$12.90" },
+            { name: "AK 냉장고 탈취탄", price: "$12.50" },
+            { name: "해태 갈아만든배 1.5L", price: "$12.50" },
+            { name: "바삭킹 어포튀김 오리지널", price: "$12.50" },
+            { name: "DLY 수제버터 핫팟", price: "$11.90" },
+            { name: "노브랜드 미니샌드케이크 버터맛 400G", price: "$11.90" },
+            { name: "청정원 돼지불고기양념 840g", price: "$11.50" },
+            { name: "서울우유 멸균 망고 190ML", price: "$11.50" },
+            { name: "TFC 미니불고기 비프카츠 300G", price: "$11.48" },
+            { name: "시크릿데이 프레쉬 슈퍼롱 8P", price: "$10.90" },
+            { name: "노브랜드 티크우드 수저세트", price: "$10.63" },
+            { name: "자연은맛있다 해물라면 멀티", price: "$10.50" },
+            { name: "담터 사이다비니거 파인애플 10T", price: "$10.50" },
+            { name: "TOPFRESH 교자 10P 250G", price: "$9.90" },
+            { name: "ABC 스위트소이소스 600ML", price: "$9.50" },
+            { name: "냉면육수 소고기 310ml*5", price: "$9.50" },
+            { name: "니드코 스텐 고리찜기 (소)", price: "$9.00" },
+            { name: "노브랜드 버터쿠키 400g", price: "$8.90" },
+            { name: "담터 천마차 12포 252g", price: "$8.90" },
+            { name: "숙희해수 숙희또(라임&레몬) 60ML", price: "$8.90" },
+            { name: "숙희해수 레드자몽 60ML", price: "$8.90" },
+            { name: "PEKING DUCK SAUCE 360G", price: "$8.90" },
+            { name: "서울우유 멸균 메론 6팩", price: "$8.63" },
+            { name: "이금기 블랙빈갈릭소스 226g", price: "$8.50" },
+            { name: "동원 한식잡채(양반)", price: "$7.90" },
+            { name: "시라차 핫칠리소스 545g", price: "$7.90" },
+            { name: "청정원 런천미트 340g", price: "$7.90" },
+            { name: "삼계탕재료 110g", price: "$7.57" },
+            { name: "동서 프리마 500g", price: "$7.50" },
+            { name: "롯데 오늘좋은 유가 350G", price: "$7.23" },
+            { name: "야마사 사시미간장 200ML", price: "$6.90" },
+            { name: "히카리 미소 레드 (다시)", price: "$6.90" },
+            { name: "해태 허니버터칩 100G", price: "$6.90" },
+            { name: "성진 옥수수차(알갱이) 500g", price: "$6.90" },
+            { name: "이엔푸드 멸치육수 470ml", price: "$6.68" },
+            { name: "이무라야 팥모찌 아이스 140ML", price: "$5.50" },
+            { name: "해찬들 새콤달콤 초고추장 300G", price: "$5.50" },
+            { name: "체크 냉동연근 454g", price: "$5.50" },
+            { name: "진주식품 아귀구이포 45g", price: "$5.00" },
+            { name: "담터 호두아몬드율무차 15포", price: "$5.00" },
+            { name: "SCHWEPPES SODA WATER 1.5L", price: "$5.00" },
+            { name: "동서 둥굴레차 25티백", price: "$4.90" },
+            { name: "풀무원 순두부찌개양념 140g", price: "$4.90" },
+            { name: "HATA 수박맛 사이다", price: "$4.50" },
+            { name: "HOTPOT 양념장", price: "$4.50" },
+            { name: "롯데 돈까스소스 350G", price: "$4.50" },
+            { name: "JAVA MONSTER 커피 305ML", price: "$4.50" },
+            { name: "RIO Gold Juice", price: "$4.50" },
+            { name: "이엔푸드 멸치육수 470ml (중복)", price: "$4.00" },
+            { name: "움트리 육류소스 (BBQ디핑)", price: "$3.90" },
+            { name: "세일러문 스파클링워터", price: "$3.50" },
+            { name: "SEAFOOD 짬뽕", price: "$2.90" },
+            { name: "롯데 야채크래커 83g", price: "$2.90" },
+            { name: "일화 맥콜 500ml", price: "$2.90" },
+            { name: "Frutee 과일탄산음료", price: "$2.90" },
+            { name: "뉴트리플랜 참치닭고기 캣 80G", price: "$2.50" },
+            { name: "삼성제약 까스명수", price: "$2.50" },
+            { name: "커피빈 아메리카노 230ML", price: "$2.50" },
+            { name: "노브랜드 오징어먹물 스파게티소스 180g", price: "$2.50" },
+            { name: "오뚜기 사천식 마파두부양념 130G", price: "$2.00" },
+            { name: "오리온 고래밥 달콤치즈맛", price: "$2.00" },
+            { name: "연세 딸기우유 190ML", price: "$2.00" },
+            { name: "연세 바나나우유 190ML", price: "$2.00" },
+            { name: "삼성제약 까스명수 75ML", price: "$1.90" },
+            { name: "롯데 토닉워터 350ML", price: "$1.90" },
+            { name: "KD 쌍화차음료 100ML", price: "$1.50" },
+            { name: "청우림 메밀소스 200g", price: "$0.99" }
+        ];
+
+        // ==========================================
+        // RENDER DEAD STOCK LIST
+        // ==========================================
+        const INITIAL_SHOW = 20;
+        const listEl = document.getElementById('deadstockList');
+        const showMoreBtn = document.getElementById('showMoreBtn');
+        let showingAll = false;
+
+        function renderDeadStock(count) {
+            const items = deadStockProducts.slice(0, count);
+            listEl.innerHTML = items.map((p, i) =>
+                '<div class="deadstock-item">' +
+                    '<div class="deadstock-item-name">' + (i + 1) + '. ' + p.name + '</div>' +
+                    '<div class="deadstock-item-price">' + p.price + '</div>' +
+                '</div>'
+            ).join('');
+
+            if (count < deadStockProducts.length) {
+                showMoreBtn.style.display = 'block';
+                showMoreBtn.textContent = '나머지 ' + (deadStockProducts.length - count) + '개 더 보기';
+            } else {
+                showMoreBtn.style.display = 'none';
+            }
+        }
+
+        renderDeadStock(INITIAL_SHOW);
+
+        showMoreBtn.addEventListener('click', function() {
+            renderDeadStock(deadStockProducts.length);
+        });
+
+        // ==========================================
+        // HAMBURGER MENU TOGGLE
+        // ==========================================
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+
+        menuToggle.addEventListener('click', function() {
+            navMenu.classList.toggle('open');
+            menuToggle.textContent = navMenu.classList.contains('open') ? '✕' : '☰';
+        });
+
+        // Close menu on link click (mobile)
+        document.querySelectorAll('.navbar-links a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                navMenu.classList.remove('open');
+                menuToggle.textContent = '☰';
+            });
+        });
+
+        // ==========================================
+        // CHART.JS CONFIGURATION
+        // ==========================================
+        const fontFamily = "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        };
+
+        // ABC Analysis Chart
+        new Chart(document.getElementById('abcChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['A 클래스\n(80%)', 'B 클래스\n(15%)', 'C 클래스\n(5%)'],
+                datasets: [{
+                    label: '매출',
+                    data: [667000, 125000, 42000],
+                    backgroundColor: [
+                        'rgba(2, 195, 154, 0.85)',
+                        'rgba(2, 128, 144, 0.85)',
+                        'rgba(244, 162, 97, 0.85)'
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                ...chartOptions,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(v) { return '$' + (v/1000).toFixed(0) + 'K'; },
+                            font: { size: 12 }
+                        },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    y: {
+                        ticks: { font: { size: 13, weight: '600' } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    ...chartOptions.plugins,
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return '$' + ctx.raw.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Category Sales Chart
+        new Chart(document.getElementById('categoryChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['쌀/곡물', '냉동/육류', '김치', '라면', '음료', '과자', '수산물', '소스', '생활'],
+                datasets: [{
+                    label: '매출',
+                    data: [126401, 102477, 58128, 53096, 48775, 41885, 40125, 35555, 3905],
+                    backgroundColor: [
+                        'rgba(2, 195, 154, 0.85)',
+                        'rgba(2, 128, 144, 0.85)',
+                        'rgba(244, 162, 97, 0.85)',
+                        'rgba(249, 199, 79, 0.85)',
+                        'rgba(230, 57, 70, 0.75)',
+                        'rgba(2, 128, 144, 0.6)',
+                        'rgba(2, 195, 154, 0.6)',
+                        'rgba(244, 162, 97, 0.6)',
+                        'rgba(180, 180, 180, 0.6)'
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                ...chartOptions,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(v) { return '$' + (v/1000).toFixed(0) + 'K'; },
+                            font: { size: 12 }
+                        },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    y: {
+                        ticks: { font: { size: 12, weight: '500' } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    ...chartOptions.plugins,
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return '$' + ctx.raw.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Product Turnover Chart
+        new Chart(document.getElementById('turnoverChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Fast (0.3%)', 'Medium (2.8%)', 'Slow (45.2%)', 'Dead (51.5%)'],
+                datasets: [{
+                    data: [16, 147, 2364, 2853],
+                    backgroundColor: ['#02C39A', '#028090', '#F4A261', '#E63946'],
+                    borderColor: 'white',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                ...chartOptions,
+                cutout: '55%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return ctx.label + ': ' + ctx.raw.toLocaleString() + '개';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ==========================================
+        // NAVIGATION SCROLL SPY
+        // ==========================================
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section');
+
+        function highlightNavLink() {
+            let current = '';
+            sections.forEach(function(section) {
+                if (scrollY >= section.offsetTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(function(link) {
+                link.classList.remove('active');
+                if (link.getAttribute('href').slice(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', highlightNavLink, { passive: true });
+
+        // ==========================================
+        // BACK TO TOP
+        // ==========================================
+        const backToTopBtn = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 400) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        }, { passive: true });
+
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ==========================================
+        // ACCORDION TOGGLE
+        // ==========================================
+        document.querySelectorAll('.accordion-header').forEach(function(header) {
+            header.addEventListener('click', function() {
+                this.parentElement.classList.toggle('active');
+            });
+        });
+
+        // ==========================================
+        // SMOOTH SCROLL FOR NAVIGATION LINKS
+        // ==========================================
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
